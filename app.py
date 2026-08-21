@@ -28,7 +28,12 @@ def launch_gradio() -> None:
         description="Ask questions about your knowledge base using Groq-powered retrieval and generation.",
     )
 
-    demo.launch()
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=int(os.getenv("PORT", "7860")),
+        share=False,
+        show_error=True,
+    )
 
 
 if __name__ == "__main__":
@@ -39,13 +44,12 @@ if __name__ == "__main__":
             launch_gradio()
         except Exception as exc:
             print(f"Gradio startup failed: {exc}")
-            if is_space:
-                raise
-            print("Falling back to CLI mode.")
-            try:
-                run_cli()
-            except KeyboardInterrupt:
-                print("\nExiting.")
+            if not is_space:
+                print("Falling back to CLI mode.")
+                try:
+                    run_cli()
+                except KeyboardInterrupt:
+                    print("\nExiting.")
     else:
         try:
             run_cli()
