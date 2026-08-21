@@ -32,12 +32,15 @@ def launch_gradio() -> None:
 
 
 if __name__ == "__main__":
-    run_gradio = os.getenv("RUN_GRADIO", "").lower() in {"1", "true", "yes"} or bool(os.getenv("SPACE_ID"))
+    is_space = bool(os.getenv("SPACE_ID"))
+    run_gradio = os.getenv("RUN_GRADIO", "").lower() in {"1", "true", "yes"} or is_space
     if run_gradio:
         try:
             launch_gradio()
         except Exception as exc:
             print(f"Gradio startup failed: {exc}")
+            if is_space:
+                raise
             print("Falling back to CLI mode.")
             try:
                 run_cli()
