@@ -1,50 +1,50 @@
 """Gradio app entrypoint for Hugging Face Spaces deployment."""
 
-from groq import Groq
-import gradio as gr
+import os
 
-from answer import ask_groq, build_document_frequency, is_greeting, load_chunks, retrieve
-from config import GROQ_API_KEY, TOP_K
+from answer import RAGAnswerer, main as run_cli
 
 
-CHUNKS = load_chunks()
-DF = build_document_frequency(CHUNKS) if CHUNKS else {}
-CLIENT = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
+ANSWERER = RAGAnswerer()
 
 
 def respond(message: str, history):
-    question = (message or "").strip()
-    if not question:
-        return "Please enter a question."
+    result = ANSWERER.answer_question(message)
+    answer = result["answer"]
+    sources = result["sources"]
+    if not sources:
+        return answer
 
-    if not GROQ_API_KEY:
-        return "Missing GROQ_API_KEY. Add it as a Secret in Hugging Face Space settings."
-
-    if not CHUNKS:
-        return "No local store found. Ensure rag_store.json is committed or run ingest first."
-
-    if is_greeting(question):
-        return "Hey! Ask me anything about Insurellm, contracts, products, or employees."
-
-    top = retrieve(question, CHUNKS, TOP_K, DF)
-    if not top:
-        return "I could not find relevant context."
-
-    try:
-        answer = ask_groq(CLIENT, question, top)
-    except Exception as exc:
-        return f"Error while contacting Groq: {exc}"
-
-    sources = "\n".join([f"- {item['source']} (score={item['score']:.2f})" for item in top])
-    return f"{answer}\n\nSources:\n{sources}"
+    source_lines = "\n".join([f"- {source}" for source in sources])
+    return f"{answer}\n\nSources:\n{source_lines}"
 
 
-demo = gr.ChatInterface(
-    fn=respond,
-    title="RAG Knowledge Worker",
-    description="Ask questions about your knowledge base using Groq-powered retrieval and generation.",
-)
+def launch_gradio() -> None:
+    import gradio as gr
+
+    demo = gr.ChatInterface(
+        fn=respond,
+        title="RAG Knowledge Worker",
+        description="Ask questions about your knowledge base using Groq-powered retrieval and generation.",
+    )
+
+    demo.launch()
 
 
 if __name__ == "__main__":
-    demo.launch()
+    run_gradio = os.getenv("RUN_GRADIO", "").lower() in {"1", "true", "yes"} or bool(os.getenv("SPACE_ID"))
+    if run_gradio:
+        try:
+            launch_gradio()
+        except Exception as exc:
+            print(f"Gradio startup failed: {exc}")
+            print("Falling back to CLI mode.")
+            try:
+                run_cli()
+            except KeyboardInterrupt:
+                print("\nExiting.")
+    else:
+        try:
+            run_cli()
+        except KeyboardInterrupt:
+            print("\nExiting.")

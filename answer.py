@@ -172,43 +172,92 @@ def ask_groq(client: Groq, question: str, contexts: list[dict]) -> str:
     return response.choices[0].message.content or "No response."
 
 
+def build_local_answer(question: str, contexts: list[dict]) -> str:
+    if not contexts:
+        return "I could not find relevant context."
+
+    lines = ["I found relevant local context:"]
+    for item in contexts[:3]:
+        text = " ".join(item["text"].split())
+        snippet = text[:240]
+        if len(text) > 240:
+            snippet += "..."
+        lines.append(f"- {item['source']}: {snippet}")
+
+    return "\n".join(lines)
+
+
+class RAGAnswerer:
+    def __init__(self, client: Groq | None = None):
+        self.chunks = load_chunks()
+        self.df = build_document_frequency(self.chunks) if self.chunks else {}
+        self.client = client if client is not None else (Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None)
+
+    def answer_question(self, question: str) -> dict:
+        cleaned_question = (question or "").strip()
+        if not cleaned_question:
+            return {"answer": "Please enter a question.", "context_docs": 0, "sources": []}
+
+        if is_greeting(cleaned_question):
+            return {
+                "answer": "Hey! Ask me anything about Insurellm, contracts, products, or employees.",
+                "context_docs": 0,
+                "sources": [],
+            }
+
+        if not self.chunks:
+            return {
+                "answer": "No local store found. Ensure rag_store.json is committed or run ingest first.",
+                "context_docs": 0,
+                "sources": [],
+            }
+
+        top = retrieve(cleaned_question, self.chunks, TOP_K, self.df)
+        if not top:
+            return {"answer": "I could not find relevant context.", "context_docs": 0, "sources": []}
+
+        if self.client is not None:
+            try:
+                answer = ask_groq(self.client, cleaned_question, top)
+            except Exception as exc:
+                answer = build_local_answer(cleaned_question, top)
+        else:
+            answer = build_local_answer(cleaned_question, top)
+
+        return {
+            "answer": answer,
+            "context_docs": len(top),
+            "sources": [item["source"] for item in top],
+        }
+
+
 def main() -> None:
-    if not GROQ_API_KEY:
-        print("Missing GROQ_API_KEY. Add it to .env")
-        return
-
-    chunks = load_chunks()
-    if not chunks:
-        print("No local store found. Run: python ingest.py")
-        return
-
-    df = build_document_frequency(chunks)
-
-    client = Groq(api_key=GROQ_API_KEY)
+    answerer = RAGAnswerer()
     print("Simple RAG chat (type 'exit' to quit)")
 
-    while True:
-        q = input("You: ").strip()
-        if not q:
-            continue
-        if q.lower() in {"exit", "quit"}:
-            break
+    try:
+        while True:
+            q = input("You: ").strip()
+            if not q:
+                continue
+            if q.lower() in {"exit", "quit"}:
+                break
 
-        if is_greeting(q):
-            print("Assistant: Hey! Ask me anything about Insurellm, contracts, products, or employees.\n")
-            continue
+            if is_greeting(q):
+                print("Assistant: Hey! Ask me anything about Insurellm, contracts, products, or employees.\n")
+                continue
 
-        top = retrieve(q, chunks, TOP_K, df)
-        if not top:
-            print("Assistant: I could not find relevant context.")
-            continue
-
-        answer = ask_groq(client, q, top)
-        print(f"Assistant: {answer}\n")
-        print("Sources:")
-        for item in top:
-            print(f"- {item['source']} (score={item['score']:.2f})")
-        print()
+            result = answerer.answer_question(q)
+            print(f"Assistant: {result['answer']}\n")
+            if result["sources"]:
+                print("Sources:")
+                for source in result["sources"]:
+                    print(f"- {source}")
+            print()
+    except KeyboardInterrupt:
+        print("\nExiting.")
+    except EOFError:
+        print("\nExiting.")
 
 
 if __name__ == "__main__":
