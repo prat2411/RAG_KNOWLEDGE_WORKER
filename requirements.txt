@@ -10,6 +10,7 @@ flask-cors==4.0.0
 # Frontend
 streamlit==1.28.1
 requests==2.31.0
+Pillow==10.1.0
 
 # Utilities
 huggingface_hub==0.25.2
