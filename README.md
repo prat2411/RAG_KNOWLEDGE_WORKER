@@ -1,51 +1,121 @@
----
-title: RAG Knowledge Worker
-emoji: 📚
-colorFrom: blue
-colorTo: indigo
-sdk: gradio
-sdk_version: "4.44.1"
-python_version: "3.10"
-app_file: app.py
-pinned: false
----
+# 🤖 RAG Knowledge Worker - Streamlit + Flask Edition
 
-# Advanced RAG Knowledge Worker
+A modern Retrieval-Augmented Generation (RAG) application with Streamlit frontend and Flask backend. Ask questions about your knowledge base and get intelligent, context-aware answers powered by Groq.
 
-A production-ready Retrieval Augmented Generation (RAG) system using **Groq API** for fast LLM inference and intelligent document chunking.
-
-## Features
-
-✨ **Advanced Chunking**: Uses Groq LLM to intelligently split documents semantically (not just by fixed size)
-🚀 **Fast Inference**: Powered by Groq's ultra-low latency API
-🔍 **Vector Search**: ChromaDB for efficient similarity search
-📚 **Knowledge Base**: Loads markdown documents from organized folders
-💬 **Interactive Chat**: Ask questions about your knowledge base with context-aware answers
-🎯 **Source Citation**: Shows which documents were used for each answer
-
-## Project Structure
+## 🏗️ Project Structure
 
 ```
-.
-├── knowledge_base/          # Your documents organized by type
-│   ├── employees/
-│   ├── contracts/
+RAG_KNOWLEDGE_WORKER/
+├── backend/              # Flask REST API
+│   ├── app.py           # Flask application
+│   └── requirements.txt  # Backend dependencies
+├── frontend/            # Streamlit Web UI
+│   ├── app.py          # Streamlit application
+│   └── requirements.txt # Frontend dependencies
+├── shared/             # Shared modules
+│   ├── config.py       # Configuration
+│   ├── rag_logic.py    # RAG answering logic
+│   └── ingest.py       # Knowledge base ingestion
+├── knowledge_base/     # Your documents
 │   ├── company/
-│   └── products/
-├── config.py                # Configuration & paths
-├── ingest.py                # Document ingestion & chunking pipeline
-├── answer.py                # Query interface & chat
-├── requirements.txt         # Python dependencies
-├── .env.example              # Environment variables template
-└── README.md                # This file
+│   ├── contracts/
+│   ├── employees/
+│   ├── products/
+│   └── resumes/
+├── rag_store.json      # Built knowledge store
+├── requirements.txt    # All dependencies
+├── run_backend.py      # Start backend server
+├── run_frontend.py     # Start frontend
+├── ingest.py          # Ingest knowledge base
+└── README.md          # This file
 ```
 
-## Quick Start
+## ✨ Features
 
-### 1. Install Dependencies
+- **🎯 Smart Retrieval**: Keyword and semantic-based document retrieval with TF-IDF scoring
+- **🚀 Fast Inference**: Groq-powered LLM answers with context awareness
+- **💻 Modern UI**: Beautiful Streamlit interface with chat history
+- **⚡ REST API**: Flask backend for easy integration
+- **📚 Source Attribution**: Every answer includes document sources
+- **🔄 CORS Enabled**: Cross-origin requests supported
+- **🎨 Responsive Design**: Works on desktop and mobile
+
+## 🚀 Quick Start
+
+### 1. Setup Environment
 
 ```bash
+# Clone/navigate to project
+cd RAG_KNOWLEDGE_WORKER
+
+# Create virtual environment
+python -m venv .venv
+
+# Activate virtual environment
+# On Windows:
+.venv\Scripts\activate
+# On macOS/Linux:
+source .venv/bin/activate
+
+# Install all dependencies
 pip install -r requirements.txt
+```
+
+### 2. Configure API Keys
+
+Create a `.env` file in the project root:
+
+```bash
+# Required
+GROQ_API_KEY=your_groq_api_key_here
+
+# Optional (defaults shown)
+GROQ_MODEL=llama-3.3-70b-versatile
+CHUNK_SIZE=800
+CHUNK_OVERLAP=120
+TOP_K=4
+FLASK_PORT=5000
+STREAMLIT_PORT=8501
+```
+
+Get your Groq API key at: https://console.groq.com
+
+### 3. Build Knowledge Store
+
+Ingest your documents:
+
+```bash
+python ingest.py
+```
+
+Output:
+```
+📚 Building RAG Knowledge Store...
+Built store: D:\dev\RAG_KNOWLEDGE_WORKER\rag_store.json
+Chunks: 145
+✓ Knowledge store built successfully!
+```
+
+### 4. Run the Application
+
+**Option A: Run Both (Easy)**
+```bash
+# Terminal 1 - Backend
+python run_backend.py
+
+# Terminal 2 - Frontend
+python run_frontend.py
+```
+
+Then open: **http://localhost:8501**
+
+**Option B: Manual Run**
+```bash
+# Terminal 1 - Backend
+python -m flask --app backend.app run --port 5000
+
+# Terminal 2 - Frontend
+streamlit run frontend/app.py --server.port 8501
 ```
 
 ### 2. Set Up Environment

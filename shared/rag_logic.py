@@ -1,4 +1,4 @@
-"""Simple Day 5 style Q&A with Groq and a local JSON store."""
+"""RAG logic for Q&A with Groq and local JSON store."""
 
 import json
 import math
@@ -7,7 +7,7 @@ from difflib import get_close_matches
 
 from groq import Groq
 
-from config import GROQ_API_KEY, GROQ_MODEL, STORE_PATH, TOP_K
+from shared.config import GROQ_API_KEY, GROQ_MODEL, STORE_PATH, TOP_K
 
 
 STOPWORDS = {
@@ -72,7 +72,6 @@ def score_chunk(query_tokens: set[str], doc_tokens: set[str], df: dict[str, int]
             score += w
             continue
 
-        # Typo-tolerant fallback with guardrails to avoid random matches.
         candidates = [d for d in doc_tokens if d and d[0] == q[0] and abs(len(d) - len(q)) <= 2]
         close = get_close_matches(q, candidates, n=1, cutoff=0.75)
         if close:
@@ -136,7 +135,6 @@ def retrieve(question: str, chunks: list[dict], top_k: int, df: dict[str, int]) 
 
 def is_greeting(text: str) -> bool:
     cleaned = text.strip().lower()
-    # Keep letters only so variants like "hi!!" or "hello..." are handled.
     letters_only = "".join(ch for ch in cleaned if ch.isalpha())
     if not letters_only:
         return False
@@ -144,7 +142,6 @@ def is_greeting(text: str) -> bool:
     if letters_only in {"hi", "hey", "hello", "yo", "hiya"}:
         return True
 
-    # Accept common stretched forms such as "hiii" or "hellooo".
     return bool(re.fullmatch(r"h+i+|he+y+|hello+|yo+", letters_only))
 
 
@@ -229,36 +226,3 @@ class RAGAnswerer:
             "context_docs": len(top),
             "sources": [item["source"] for item in top],
         }
-
-
-def main() -> None:
-    answerer = RAGAnswerer()
-    print("Simple RAG chat (type 'exit' to quit)")
-
-    try:
-        while True:
-            q = input("You: ").strip()
-            if not q:
-                continue
-            if q.lower() in {"exit", "quit"}:
-                break
-
-            if is_greeting(q):
-                print("Assistant: Hey! Ask me anything about Insurellm, contracts, products, or employees.\n")
-                continue
-
-            result = answerer.answer_question(q)
-            print(f"Assistant: {result['answer']}\n")
-            if result["sources"]:
-                print("Sources:")
-                for source in result["sources"]:
-                    print(f"- {source}")
-            print()
-    except KeyboardInterrupt:
-        print("\nExiting.")
-    except EOFError:
-        print("\nExiting.")
-
-
-if __name__ == "__main__":
-    main()
