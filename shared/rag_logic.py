@@ -153,7 +153,7 @@ def ask_groq(client: Groq, question: str, contexts: list[dict]) -> str:
     messages = [
         {
             "role": "system",
-            "content": "You answer only from the provided context. If context is missing, say you do not know.",
+            "content": "Answer only from the supplied context. Do not mention file paths or source names. Give a direct answer in plain language. If context is missing, say you do not know.",
         },
         {
             "role": "user",
@@ -173,15 +173,36 @@ def build_local_answer(question: str, contexts: list[dict]) -> str:
     if not contexts:
         return "I could not find relevant context."
 
-    lines = ["I found relevant local context:"]
-    for item in contexts[:3]:
-        text = " ".join(item["text"].split())
-        snippet = text[:240]
-        if len(text) > 240:
-            snippet += "..."
-        lines.append(f"- {item['source']}: {snippet}")
+    candidates: list[str] = []
+    seen: set[str] = set()
 
-    return "\n".join(lines)
+    for item in contexts[:4]:
+        text = re.sub(r"\s+", " ", item["text"]).strip()
+        for sentence in re.split(r"(?<=[.!?])\s+", text):
+            cleaned = sentence.strip()
+            if len(cleaned) < 25:
+                continue
+            if any(token in cleaned.lower() for token in ["name]", "title", "date:", "d:\\", "source:"]):
+                continue
+            lowered = cleaned.lower()
+            if any(keyword in lowered for keyword in ["insurellm", "equal opportunity employer", "diversity", "growth", "development", "commitment", "company", "family", "culture", "employee"]):
+                key = lowered
+                if key not in seen:
+                    seen.add(key)
+                    candidates.append(cleaned)
+
+    if not candidates:
+        summary = " ".join(
+            " ".join(re.sub(r"\s+", " ", item["text"]).split()) for item in contexts[:3]
+        )
+        return summary[:500].strip() if summary else "I could not find relevant context."
+
+    answer = " ".join(candidates[:2])
+    answer = re.sub(r"\s+", " ", answer).strip()
+    if len(answer) > 500:
+        answer = answer[:497].rstrip() + "..."
+
+    return answer
 
 
 class RAGAnswerer:
