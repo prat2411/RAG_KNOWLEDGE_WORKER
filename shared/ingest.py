@@ -11,12 +11,14 @@ def read_documents() -> list[dict]:
     if not KNOWLEDGE_BASE_PATH.exists():
         return docs
 
-    for path in KNOWLEDGE_BASE_PATH.rglob("*"):
+    for path in sorted(KNOWLEDGE_BASE_PATH.rglob("*")):
         if path.is_file() and path.suffix.lower() in {".txt", ".md"}:
             try:
                 text = path.read_text(encoding="utf-8", errors="ignore")
                 if text.strip():
-                    docs.append({"source": str(path), "text": text})
+                    # Store "company/about.md", not "D:\dev\...", so the index works on any machine.
+                    source = path.relative_to(KNOWLEDGE_BASE_PATH).as_posix()
+                    docs.append({"source": source, "text": text})
             except OSError:
                 continue
     return docs
@@ -50,7 +52,7 @@ def build_store() -> dict:
 def main() -> None:
     store = build_store()
     STORE_PATH.write_text(json.dumps(store, ensure_ascii=True, indent=2), encoding="utf-8")
-    print(f"Built store: {STORE_PATH}")
+    print(f"Built store: {STORE_PATH.name}")
     print(f"Chunks: {store['count']}")
 
 

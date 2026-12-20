@@ -11,7 +11,7 @@ KNOWLEDGE_BASE_PATH = PROJECT_ROOT / "knowledge_base"
 STORE_PATH = PROJECT_ROOT / "rag_store.json"
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 # Retrieval settings
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "800"))

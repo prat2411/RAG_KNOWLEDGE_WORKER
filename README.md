@@ -70,7 +70,7 @@ Create a `.env` file in the project root:
 GROQ_API_KEY=your_groq_api_key_here
 
 # Optional (defaults shown)
-GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_MODEL=openai/gpt-oss-120b
 CHUNK_SIZE=800
 CHUNK_OVERLAP=120
 TOP_K=4
@@ -91,8 +91,8 @@ python ingest.py
 Output:
 ```
 📚 Building RAG Knowledge Store...
-Built store: D:\dev\RAG_KNOWLEDGE_WORKER\rag_store.json
-Chunks: 145
+Built store: rag_store.json
+Chunks: 489
 ✓ Knowledge store built successfully!
 ```
 

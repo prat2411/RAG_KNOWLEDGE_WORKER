@@ -1,6 +1,7 @@
 """RAG logic for Q&A with Groq and local JSON store."""
 
 import json
+import logging
 import math
 import re
 from difflib import get_close_matches
@@ -238,6 +239,8 @@ class RAGAnswerer:
             try:
                 answer = ask_groq(self.client, cleaned_question, top)
             except Exception as exc:
+                # Log it: a hidden error here is how a retired model went unnoticed.
+                logging.warning("Groq call failed, using local fallback: %s", exc)
                 answer = build_local_answer(cleaned_question, top)
         else:
             answer = build_local_answer(cleaned_question, top)
