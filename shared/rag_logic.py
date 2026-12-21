@@ -1,5 +1,6 @@
 """The RAG pipeline: retrieve chunks, build a prompt, ask the LLM."""
 
+import re
 import time
 
 from langchain_chroma import Chroma
@@ -44,6 +45,13 @@ def build_messages(question: str, results: list[tuple[Document, float]]) -> list
     ]
 
 
+def clean_citations(answer: str) -> str:
+    """Make every citation look like [file.md], whatever style the model used."""
+    answer = re.sub(r"\s*【", " [", answer).replace("】", "]")
+    # "[about.md - Summary]" -> "[about.md]"
+    return re.sub(r"\[([^\[\]]+?\.(?:md|txt|pdf|docx|csv)) [-–] [^\[\]]*\]", r"[\1]", answer)
+
+
 def answer_question(question: str, api_key: str | None = None, store: Chroma | None = None) -> dict:
     """Return the answer, the chunks it was based on, and how long it took."""
     start = time.perf_counter()
@@ -58,9 +66,7 @@ def answer_question(question: str, api_key: str | None = None, store: Chroma | N
     elif cache_key in answer_cache:
         answer = answer_cache[cache_key]
     else:
-        answer = ask_llm(build_messages(question, results), api_key=api_key)
-        # This model sometimes writes citations as 【file】, so turn them into [file].
-        answer = answer.replace("【", "[").replace("】", "]")
+        answer = clean_citations(ask_llm(build_messages(question, results), api_key=api_key))
         if len(answer_cache) >= MAX_CACHED:
             answer_cache.pop(next(iter(answer_cache)))  # drop the oldest one
         answer_cache[cache_key] = answer

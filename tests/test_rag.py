@@ -2,7 +2,7 @@ import pytest
 
 from shared import rag_logic
 from shared.ingest import ingest
-from shared.rag_logic import DONT_KNOW, answer_question, build_messages, retrieve
+from shared.rag_logic import DONT_KNOW, answer_question, build_messages, clean_citations, retrieve
 
 
 @pytest.fixture
@@ -45,8 +45,12 @@ def test_unrelated_question_never_reaches_the_llm(docs, store, llm_calls):
 def test_answer_has_clean_citation_and_sources(docs, store, llm_calls):
     ingest(docs, store)
     result = answer_question("annual leave is how many days", store=store)
-    assert result["answer"] == "24 days[leave.md]"
+    assert result["answer"] == "24 days [leave.md]"
     assert result["sources"][0]["source"] == "leave.md"
+
+
+def test_section_name_is_removed_from_citation():
+    assert clean_citations("$5 [Contract - A.md - Terms]. See [b.pdf].") == "$5 [Contract - A.md]. See [b.pdf]."
 
 
 def test_repeated_question_uses_the_cache(docs, store, llm_calls):
