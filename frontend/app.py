@@ -1,264 +1,115 @@
-"""Streamlit frontend for RAG Knowledge Worker."""
+"""Streamlit chat UI.  Run:  streamlit run frontend/app.py"""
+
+import sys
+from pathlib import Path
 
 import streamlit as st
-import json
-from datetime import datetime
-import os
-import sys
 
-# Add parent directory to path for imports
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Streamlit only looks for modules next to this file, so add the project root.
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from shared.rag_logic import RAGAnswerer
+from shared.config import DATA_DIR  # noqa: E402
+from shared.ingest import ingest, reset_index  # noqa: E402
+from shared.llm import LLMError  # noqa: E402
+from shared.loaders import LOADERS  # noqa: E402
+from shared.rag_logic import answer_question  # noqa: E402
 
-# Page configuration
-st.set_page_config(
-    page_title="RAG Knowledge Worker",
-    page_icon="🤖",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+UPLOAD_DIR = DATA_DIR / "uploads"
 
-# Custom CSS
-st.markdown("""
-<style>
-    .main {
-        max-width: 1200px;
-    }
-    .stTabs [data-baseweb="tab-list"] button {
-        font-size: 16px;
-        font-weight: 500;
-    }
-    .message-box {
-        padding: 15px;
-        border-radius: 8px;
-        margin: 10px 0;
-    }
-    .answer-box {
-        background-color: #f0f8ff;
-        border-left: 4px solid #1f77b4;
-    }
-    .source-box {
-        background-color: #f5f5f5;
-        border-left: 4px solid #666;
-    }
-    .error-box {
-        background-color: #ffe6e6;
-        border-left: 4px solid #ff4444;
-    }
-    .success-box {
-        background-color: #e6ffe6;
-        border-left: 4px solid #44ff44;
-    }
-</style>
-""", unsafe_allow_html=True)
-
-# Initialize RAG Answerer
-@st.cache_resource
-def load_answerer():
-    """Load RAG answerer once and cache it."""
-    return RAGAnswerer()
-
-# Initialize session state
-if "chat_history" not in st.session_state:
-    st.session_state.chat_history = []
-if "answerer" not in st.session_state:
-    st.session_state.answerer = load_answerer()
-
-answerer = st.session_state.answerer
+st.set_page_config(page_title="RAG Knowledge Worker", page_icon="📚")
 
 
-def ask_rag(question: str) -> dict:
-    """Ask RAG answerer directly."""
-    try:
-        result = answerer.answer_question(question)
-        return {
-            "success": True,
-            "answer": result["answer"],
-            "sources": result["sources"],
-            "context_docs": result["context_docs"]
-        }
-    except Exception as e:
-        return {
-            "success": False,
-            "error": f"Error: {str(e)}"
-        }
+@st.cache_resource(show_spinner="First start: building the search index (a minute or two)...")
+def prepare_index() -> dict:
+    """Runs once per app start. The index is not in git, so a new server must build it."""
+    return ingest()
 
 
-def get_kb_stats():
-    """Get knowledge base statistics."""
-    try:
-        return {
-            "total_chunks": len(answerer.chunks),
-            "unique_sources": len(set(c.get("source", "") for c in answerer.chunks))
-        }
-    except:
-        return {}
+def save_uploads(files: list) -> None:
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    for file in files:
+        # Path(...).name drops any folders, so a file cannot be written somewhere else.
+        (UPLOAD_DIR / Path(file.name).name).write_bytes(file.getvalue())
 
 
-def get_sources_list():
-    """Get list of available sources."""
-    try:
-        sources = set()
-        for chunk in answerer.chunks:
-            sources.add(chunk.get("source", "Unknown"))
-        return sorted(list(sources))
-    except:
-        return []
+def delete_uploads() -> None:
+    for path in UPLOAD_DIR.glob("*"):
+        path.unlink()
 
 
-# Header
-col1, col2 = st.columns([3, 1])
-with col1:
-    st.title("🤖 RAG Knowledge Worker")
-    st.markdown("Ask questions about your knowledge base using Retrieval-Augmented Generation (RAG)")
-with col2:
-    st.success("✓ System Ready")
-
-# Sidebar
-with st.sidebar:
-    st.header("⚙️ Settings & Info")
-    
-    # Statistics
-    if st.button("🔄 Refresh Stats", use_container_width=True):
-        st.rerun()
-    
-    stats = get_kb_stats()
-    if stats:
-        st.metric("📚 Total Chunks", stats.get("total_chunks", "N/A"))
-        st.metric("📄 Sources", stats.get("unique_sources", "N/A"))
-    
-    st.divider()
-    
-    # Knowledge base info
-    st.subheader("📖 Available Sources")
-    sources = get_sources_list()
-    if sources:
-        with st.expander(f"View {len(sources)} sources"):
-            for i, source in enumerate(sources, 1):
-                st.caption(f"{i}. {source}")
-    else:
-        st.info("No sources available yet.")
-    
-    st.divider()
-    
-    # Sidebar options
-    st.subheader("🎯 Options")
-    
-    clear_history = st.button("🗑️ Clear Chat History", use_container_width=True)
-    if clear_history:
-        st.session_state.chat_history = []
-        st.rerun()
-    
-    st.markdown("---")
-    st.markdown("""
-    **💡 Tips:**
-    - Ask specific questions about contracts, employees, and products
-    - The system retrieves relevant documents and generates answers
-    - Sources are shown with each answer
-    - Greetings are recognized and responded to naturally
-    """)
+def show_message(message: dict) -> None:
+    with st.chat_message(message["role"]):
+        st.markdown(message["text"])
+        if message.get("sources"):
+            with st.expander(f"Sources ({len(message['sources'])} chunks)"):
+                for source in message["sources"]:
+                    st.markdown(f"**{source['source']}** (similarity {source['score']:.2f})")
+                    st.text(source["text"])
+        if "seconds" in message:
+            st.caption(f"Answered in {message['seconds']:.2f} s")
 
 
-# Main chat area
-tab1, tab2 = st.tabs(["💬 Chat", "📋 History"])
-
-with tab1:
-    # Chat display
-    st.subheader("Conversation")
-    
-    if not st.session_state.chat_history:
-        st.info("👋 Start a conversation! Type your question below.")
-    
-    # Display chat history
-    for i, message in enumerate(st.session_state.chat_history):
-        if message["role"] == "user":
-            with st.chat_message("user", avatar="👤"):
-                st.markdown(message["content"])
-        else:
-            with st.chat_message("assistant", avatar="🤖"):
-                st.markdown(f"**Answer:**\n{message['content']}")
-                if message.get("sources"):
-                    with st.expander("📚 Sources"):
-                        for source in message["sources"]:
-                            st.caption(f"• {source}")
-                if message.get("context_docs"):
-                    st.caption(f"_Used {message['context_docs']} document(s)_")
-    
-    st.divider()
-    
-    # Input area
-    st.subheader("Ask a Question")
-    col1, col2 = st.columns([0.85, 0.15])
-    
-    with col1:
-        question = st.text_input(
-            "Your question:",
-            placeholder="E.g., 'What products do you offer?' or 'Tell me about company culture'",
-            label_visibility="collapsed"
-        )
-    
-    with col2:
-        submit = st.button("🔍 Ask", use_container_width=True)
-    
-    # Process question
-    if submit and question:
-        # Add user message to history
-        st.session_state.chat_history.append({
-            "role": "user",
-            "content": question
-        })
-        
-        # Show loading state
-        with st.spinner("🔄 Searching knowledge base..."):
-            result = ask_rag(question)
-        
-        if result["success"]:
-            # Add assistant message to history
-            st.session_state.chat_history.append({
-                "role": "assistant",
-                "content": result["answer"],
-                "sources": result.get("sources", []),
-                "context_docs": result.get("context_docs", 0)
-            })
-            st.rerun()
-        else:
-            st.error(f"❌ Error: {result['error']}")
-
-
-with tab2:
-    st.subheader("Chat History")
-    
-    if not st.session_state.chat_history:
-        st.info("No chat history yet. Start a conversation in the Chat tab!")
-    else:
-        # Display history with statistics
-        st.info(f"📊 Total messages: {len(st.session_state.chat_history)}")
-        
-        for i, message in enumerate(st.session_state.chat_history, 1):
-            if message["role"] == "user":
-                st.write(f"**Q{(i+1)//2}:**", message["content"][:100] + "..." if len(message["content"]) > 100 else message["content"])
-            else:
-                st.write(f"**A{(i)//2}:**", message["content"][:150] + "..." if len(message["content"]) > 150 else message["content"])
-            st.divider()
-        
-        # Export history
-        if st.button("📥 Export as JSON", use_container_width=True):
-            history_json = json.dumps(st.session_state.chat_history, indent=2)
-            st.download_button(
-                label="Download Chat History",
-                data=history_json,
-                file_name=f"chat_history_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
-                mime="application/json",
-                use_container_width=True
+def show_sidebar() -> str:
+    """Draw the sidebar and return the visitor's own Groq key (often empty)."""
+    with st.sidebar:
+        st.header("Documents")
+        # clear_on_submit empties the box, so a file is not added again on every rerun.
+        with st.form("upload", clear_on_submit=True):
+            files = st.file_uploader(
+                "Add files", type=[ext.strip(".") for ext in LOADERS], accept_multiple_files=True
             )
+            st.caption("Everyone using this app shares one index. Do not upload private files.")
+            if st.form_submit_button("Add to index") and files:
+                save_uploads(files)
+                with st.spinner("Indexing..."):
+                    summary = ingest()
+                st.success(f"Indexed {summary['indexed']} new file(s)")
+                if summary["failed"]:
+                    st.warning("No text found in: " + ", ".join(summary["failed"]))
+
+        if st.button("Reset index", help="Deletes uploaded files and rebuilds from the sample documents"):
+            delete_uploads()
+            with st.spinner("Rebuilding (a minute or two)..."):
+                reset_index()
+            st.success("Index rebuilt")
+
+        if st.button("Clear chat"):
+            st.session_state.messages = []
+
+        st.header("Groq key (optional)")
+        # Kept in this browser session only. It is never saved or logged.
+        return st.text_input("Paste your own Groq key", type="password")
 
 
-# Footer
-st.divider()
-st.markdown("""
-<div style="text-align: center; color: #888; font-size: 12px; margin-top: 20px;">
-    <p>RAG Knowledge Worker v1.0 | Powered by Streamlit + Groq</p>
-    <p>Built with ❤️ using Retrieval-Augmented Generation</p>
-</div>
-""", unsafe_allow_html=True)
+st.title("📚 RAG Knowledge Worker")
+st.caption("Ask about Insurellm, a fictional insurance company. Answers come only from its documents.")
+
+prepare_index()
+user_key = show_sidebar()
+
+# Streamlit reruns this file on every click. session_state is what survives.
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+for old_message in st.session_state.messages:
+    show_message(old_message)
+
+if question := st.chat_input("For example: How many days of annual leave do employees get?"):
+    user_message = {"role": "user", "text": question}
+    show_message(user_message)
+    st.session_state.messages.append(user_message)
+
+    try:
+        with st.spinner("Searching the documents..."):
+            result = answer_question(question, api_key=user_key.strip() or None)
+        reply = {
+            "role": "assistant",
+            "text": result["answer"],
+            "sources": result["sources"],
+            "seconds": result["seconds"],
+        }
+    except LLMError as error:
+        reply = {"role": "assistant", "text": f"⚠️ {error}"}
+
+    show_message(reply)
+    st.session_state.messages.append(reply)

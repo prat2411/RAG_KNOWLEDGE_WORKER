@@ -1,96 +1,57 @@
-"""Flask backend API for RAG Knowledge Worker."""
+"""FastAPI backend. Interactive docs: http://localhost:8000/docs"""
 
-from flask import Flask, request, jsonify
-from flask_cors import CORS
-from shared.rag_logic import RAGAnswerer
-from shared.config import FLASK_PORT
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
 
-app = Flask(__name__)
-CORS(app)
+from shared.ingest import ingest
+from shared.llm import LLMError
+from shared.rag_logic import answer_question
 
-# Initialize RAG answerer
-answerer = RAGAnswerer()
+app = FastAPI(title="RAG Knowledge Worker")
 
 
-@app.route("/health", methods=["GET"])
-def health():
-    """Health check endpoint."""
-    return jsonify({"status": "ok", "message": "RAG API is running"})
+# Pydantic models describe the JSON we accept and return.
+# FastAPI rejects bad input for us and builds the /docs page from them.
+class Question(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
 
 
-@app.route("/api/ask", methods=["POST"])
-def ask_question():
-    """Process a question and return RAG answer with sources."""
+class Source(BaseModel):
+    source: str
+    score: float
+    text: str
+
+
+class Answer(BaseModel):
+    answer: str
+    sources: list[Source]
+    seconds: float
+
+
+class IngestSummary(BaseModel):
+    indexed: int
+    skipped: int
+    removed: int
+    failed: list[str]
+
+
+# Plain "def" (not "async def") on purpose: FastAPI then runs each request in its
+# own thread, so one slow Groq call does not block everyone else.
+@app.get("/health")
+def health() -> dict:
+    return {"status": "ok"}
+
+
+@app.post("/ingest")
+def run_ingest() -> IngestSummary:
+    """Index new or changed files from the data/ folder."""
+    return IngestSummary(**ingest())
+
+
+@app.post("/ask")
+def ask(body: Question) -> Answer:
     try:
-        data = request.get_json()
-        question = data.get("question", "").strip()
-        
-        if not question:
-            return jsonify({"error": "Question is required"}), 400
-        
-        result = answerer.answer_question(question)
-        
-        return jsonify({
-            "success": True,
-            "data": {
-                "answer": result["answer"],
-                "sources": result["sources"],
-                "context_docs": result["context_docs"]
-            }
-        }), 200
-        
-    except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
-
-
-@app.route("/api/sources", methods=["GET"])
-def get_sources():
-    """Get list of all available sources."""
-    try:
-        sources = set()
-        for chunk in answerer.chunks:
-            sources.add(chunk.get("source", "Unknown"))
-        
-        return jsonify({
-            "success": True,
-            "data": {
-                "sources": sorted(list(sources)),
-                "count": len(sources)
-            }
-        }), 200
-        
-    except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
-
-
-@app.route("/api/stats", methods=["GET"])
-def get_stats():
-    """Get knowledge base statistics."""
-    try:
-        return jsonify({
-            "success": True,
-            "data": {
-                "total_chunks": len(answerer.chunks),
-                "unique_sources": len(set(c.get("source", "") for c in answerer.chunks))
-            }
-        }), 200
-        
-    except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
-
-
-if __name__ == "__main__":
-    app.run(
-        host="0.0.0.0",
-        port=FLASK_PORT,
-        debug=False
-    )
+        return Answer(**answer_question(body.question))
+    except LLMError as error:
+        # 503 = temporarily unavailable. The message is written for users.
+        raise HTTPException(status_code=503, detail=str(error)) from error
