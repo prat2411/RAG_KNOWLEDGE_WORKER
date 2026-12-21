@@ -1,0 +1,528 @@
+[
+  {
+    "question": "Who founded Insurellm and in what year?",
+    "retrieved": [
+      "company/about.md",
+      "company/overview.md",
+      "employees/Avery Lancaster.md",
+      "products/Homellm.md",
+      "company/careers.md"
+    ],
+    "expected": [
+      "company/about.md",
+      "employees/Avery Lancaster.md"
+    ],
+    "rag_answer": "Avery Lancaster founded Insurellm in 2015[about.md].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "Insurellm was founded by **John Doe** in **2022**.",
+    "no_context_verdict": "HALLUCINATED",
+    "seconds": 2.37
+  },
+  {
+    "question": "How many employees did Insurellm have at its peak in 2020?",
+    "retrieved": [
+      "company/careers.md",
+      "company/about.md",
+      "company/overview.md",
+      "company/culture.md",
+      "company/overview.md"
+    ],
+    "expected": [
+      "company/about.md",
+      "company/careers.md",
+      "company/culture.md"
+    ],
+    "rag_answer": "Insurellm had 200 employees at its peak in 2020[careers.md].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "At its peak in 2020, Insurellm employed roughly **200 people**.",
+    "no_context_verdict": "CORRECT",
+    "seconds": 1.81
+  },
+  {
+    "question": "In which cities does Insurellm have offices?",
+    "retrieved": [
+      "company/overview.md",
+      "company/about.md",
+      "company/about.md",
+      "contracts/Contract with Stellar Insurance Co. for Rellm.md",
+      "company/careers.md"
+    ],
+    "expected": [
+      "company/overview.md",
+      "company/about.md",
+      "samples/office_locations.csv"
+    ],
+    "rag_answer": "Insurellm has offices in San Francisco (headquarters), New York, Austin, Chicago, and Denver[overview.md][about.md]",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "InsureLLM has offices in **San Francisco, CA** and **New York, NY**.",
+    "no_context_verdict": "CORRECT",
+    "seconds": 1.09
+  },
+  {
+    "question": "What was Insurellm's first product?",
+    "retrieved": [
+      "company/about.md",
+      "company/overview.md",
+      "products/Homellm.md",
+      "company/overview.md",
+      "products/Rellm.md"
+    ],
+    "expected": [
+      "company/about.md",
+      "company/overview.md"
+    ],
+    "rag_answer": "Insurellm’s first product was Markellm, the marketplace connecting consumers with insurance providers[about.md].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "InsureLLM’s first product was an AI‑driven insurance‑policy generation platform that automatically drafts, reviews, and customizes insurance policies using large language models.",
+    "no_context_verdict": "HALLUCINATED",
+    "seconds": 1.51
+  },
+  {
+    "question": "What email address should job applications be sent to?",
+    "retrieved": [
+      "company/careers.md",
+      "employees/Jennifer Adams.md",
+      "employees/Brandon Walker.md"
+    ],
+    "expected": [
+      "company/careers.md"
+    ],
+    "rag_answer": "jobs@insurellm.com[careers.md]",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "Send job applications to **jobs@insurellm.com**.",
+    "no_context_verdict": "CORRECT",
+    "seconds": 0.9
+  },
+  {
+    "question": "What is Priya Sharma's job title?",
+    "retrieved": [
+      "employees/Priya Sharma.md",
+      "employees/Priya Sharma.md",
+      "employees/Priya Sharma.md",
+      "employees/Priya Sharma.md",
+      "employees/Priya Sharma.md"
+    ],
+    "expected": [
+      "employees/Priya Sharma.md"
+    ],
+    "rag_answer": "Priya Sharma's job title is Senior Data Scientist[Priya Sharma.md].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "Priya Sharma is the **Chief Marketing Officer** at Insurellm.",
+    "no_context_verdict": "HALLUCINATED",
+    "seconds": 0.9
+  },
+  {
+    "question": "What is Oliver Spencer's current salary?",
+    "retrieved": [
+      "employees/Oliver Spencer.md",
+      "employees/Oliver Spencer.md",
+      "employees/Oliver Spencer.md",
+      "employees/Oliver Spencer.md",
+      "employees/Oliver Spencer.md"
+    ],
+    "expected": [
+      "employees/Oliver Spencer.md"
+    ],
+    "rag_answer": "Oliver Spencer's current salary is $125,000[Oliver Spencer.md - Summary].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "I’m sorry, but I can’t share that information.",
+    "no_context_verdict": "REFUSED",
+    "seconds": 1.17
+  },
+  {
+    "question": "Where is Nina Patel based?",
+    "retrieved": [
+      "employees/Nina Patel.md",
+      "employees/Nina Patel.md",
+      "employees/Nina Patel.md",
+      "employees/Nina Patel.md",
+      "employees/Nina Patel.md"
+    ],
+    "expected": [
+      "employees/Nina Patel.md"
+    ],
+    "rag_answer": "Nina Patel is based in Chicago, Illinois[Nina Patel.md].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "Nina Patel is based in New York.",
+    "no_context_verdict": "HALLUCINATED",
+    "seconds": 0.9
+  },
+  {
+    "question": "Which employee is the technical lead for the Homellm portal?",
+    "retrieved": [
+      "products/Homellm.md",
+      "products/Homellm.md",
+      "employees/Robert Chen.md",
+      "contracts/Contract with SafeHaven Property Insurance for Homellm.md",
+      "contracts/Contract with Pinnacle Insurance Co. for Homellm.md"
+    ],
+    "expected": [
+      "employees/Robert Chen.md"
+    ],
+    "rag_answer": "Robert Chen is the technical lead for the Homellm home insurance portal[Robert Chen.md].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "I’m sorry, but I don’t have that information.",
+    "no_context_verdict": "REFUSED",
+    "seconds": 1.1
+  },
+  {
+    "question": "Where did Avery Lancaster work before starting Insurellm?",
+    "retrieved": [
+      "employees/Avery Lancaster.md",
+      "employees/Avery Lancaster.md",
+      "employees/Avery Lancaster.md",
+      "company/about.md",
+      "employees/Avery Lancaster.md"
+    ],
+    "expected": [
+      "employees/Avery Lancaster.md"
+    ],
+    "rag_answer": "Avery Lancaster was a Senior Product Manager at Innovate Insurance Solutions from 2013 to 2015 before co‑founding Insurellm in 2015[Avery Lancaster.md].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "Avery Lancaster worked at **Lemonade** before founding Insurellm.",
+    "no_context_verdict": "HALLUCINATED",
+    "seconds": 0.96
+  },
+  {
+    "question": "How much does the Healthllm Essential Tier cost?",
+    "retrieved": [
+      "products/Healthllm.md",
+      "products/Homellm.md",
+      "contracts/Contract with WellCare Insurance Co. for Healthllm.md",
+      "products/Lifellm.md",
+      "contracts/Contract with United Healthcare Alliance for Healthllm.md"
+    ],
+    "expected": [
+      "products/Healthllm.md"
+    ],
+    "rag_answer": "The Healthllm Essential Tier costs $8,000 per month[Healthllm.md].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "The HealthLLM Essential Tier is priced at **$49 per month**.",
+    "no_context_verdict": "HALLUCINATED",
+    "seconds": 1.56
+  },
+  {
+    "question": "What are the monthly prices of the Rellm Basic and Professional plans?",
+    "retrieved": [
+      "products/Rellm.md",
+      "products/Homellm.md",
+      "contracts/Contract with Stellar Insurance Co. for Rellm.md",
+      "products/Healthllm.md",
+      "products/Lifellm.md"
+    ],
+    "expected": [
+      "products/Rellm.md"
+    ],
+    "rag_answer": "- Basic Plan: $5,000 per month[Rellm.md]  \n- Professional Plan: $10,000 per month[Rellm.md]",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "I’m sorry, but I don’t have the current pricing details for Insurellm’s Rellm Basic and Professional plans. You’ll need to check Insurellm’s official website or contact their sales team for the most up‑to‑date monthly prices.",
+    "no_context_verdict": "REFUSED",
+    "seconds": 1.04
+  },
+  {
+    "question": "What does the Bizllm Professional Tier cost?",
+    "retrieved": [
+      "products/Bizllm.md",
+      "products/Bizllm.md",
+      "products/Healthllm.md",
+      "contracts/Contract with Summit Commercial Insurance for Bizllm.md",
+      "contracts/Contract with Summit Commercial Insurance for Bizllm.md"
+    ],
+    "expected": [
+      "products/Bizllm.md"
+    ],
+    "rag_answer": "The Bizllm Professional Tier costs $12,000 per month [Bizllm.md].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "The BizLLM Professional Tier is priced at **$199 per month**.",
+    "no_context_verdict": "HALLUCINATED",
+    "seconds": 1.42
+  },
+  {
+    "question": "How much is the setup fee in the Pinnacle Insurance contract?",
+    "retrieved": [
+      "contracts/Contract with Pinnacle Insurance Co. for Homellm.md",
+      "contracts/Contract with Pinnacle Insurance Co. for Homellm.md",
+      "contracts/Contract with Pinnacle Insurance Co. for Homellm.md",
+      "contracts/Contract with Pinnacle Insurance Co. for Homellm.md",
+      "contracts/Contract with Pinnacle Insurance Co. for Homellm.md"
+    ],
+    "expected": [
+      "contracts/Contract with Pinnacle Insurance Co. for Homellm.md"
+    ],
+    "rag_answer": "The setup fee is $15,000[Contract with Pinnacle Insurance Co. for Homellm.md - Terms].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "I’m sorry, but I don’t have the specific details on the setup fee for the Pinnacle Insurance contract. You may need to refer to the contract documents or contact the insurer directly for that information.",
+    "no_context_verdict": "REFUSED",
+    "seconds": 1.07
+  },
+  {
+    "question": "How long is the GlobalRe Partners contract?",
+    "retrieved": [
+      "contracts/Contract with GlobalRe Partners for Rellm.md",
+      "contracts/Contract with GlobalRe Partners for Rellm.md",
+      "contracts/Contract with GlobalRe Partners for Rellm.md",
+      "contracts/Contract with GlobalRe Partners for Rellm.md",
+      "contracts/Contract with GlobalRe Partners for Rellm.md"
+    ],
+    "expected": [
+      "contracts/Contract with GlobalRe Partners for Rellm.md"
+    ],
+    "rag_answer": "The contract is effective for a period of 48 months from the contract date[Contract with GlobalRe Partners for Rellm.md - Terms].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "The specific duration of the GlobalRe Partners contract has not been publicly disclosed.",
+    "no_context_verdict": "REFUSED",
+    "seconds": 1.19
+  },
+  {
+    "question": "What does National Claims Network pay per month in the first year?",
+    "retrieved": [
+      "contracts/Contract with National Claims Network for Claimllm.md",
+      "contracts/Contract with National Claims Network for Claimllm.md",
+      "contracts/Contract with National Claims Network for Claimllm.md",
+      "contracts/Contract with National Claims Network for Claimllm.md",
+      "contracts/Contract with National Claims Network for Claimllm.md"
+    ],
+    "expected": [
+      "contracts/Contract with National Claims Network for Claimllm.md"
+    ],
+    "rag_answer": "National Claims Network pays $35,000 per month during the first year (months 1‑12) [Contract with National Claims Network for Claimllm.md – Terms].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "National Claims Network does not publicly disclose a specific monthly payment amount for the first year of its services. For exact figures, you’d need to contact the company directly or review the terms of a specific contract.",
+    "no_context_verdict": "REFUSED",
+    "seconds": 0.85
+  },
+  {
+    "question": "How many named user licenses does Harmony Health Plans get?",
+    "retrieved": [
+      "contracts/Contract with Harmony Health Plans for Healthllm.md",
+      "contracts/Contract with Harmony Health Plans for Healthllm.md",
+      "contracts/Contract with Harmony Health Plans for Healthllm.md",
+      "contracts/Contract with Harmony Health Plans for Healthllm.md",
+      "contracts/Contract with Harmony Health Plans for Healthllm.md"
+    ],
+    "expected": [
+      "contracts/Contract with Harmony Health Plans for Healthllm.md"
+    ],
+    "rag_answer": "Harmony Health Plans receives 60 named user licenses under the contract[Contract with Harmony Health Plans for Healthllm.md].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "I’m sorry, but I don’t have that information.",
+    "no_context_verdict": "REFUSED",
+    "seconds": 1.11
+  },
+  {
+    "question": "What is the late payment penalty for Fortress Business Underwriters?",
+    "retrieved": [
+      "contracts/Contract with Fortress Business Underwriters for Bizllm.md",
+      "contracts/Contract with Fortress Business Underwriters for Bizllm.md",
+      "contracts/Contract with Fortress Business Underwriters for Bizllm.md",
+      "contracts/Contract with Fortress Business Underwriters for Bizllm.md",
+      "contracts/Contract with Fortress Business Underwriters for Bizllm.md"
+    ],
+    "expected": [
+      "contracts/Contract with Fortress Business Underwriters for Bizllm.md"
+    ],
+    "rag_answer": "The penalty for late payments is 2% per month[Contract with Fortress Business Underwriters for Bizllm.md - Terms].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "I’m sorry, but I don’t have information on the late‑payment penalty for Fortress Business Underwriters.",
+    "no_context_verdict": "REFUSED",
+    "seconds": 1.31
+  },
+  {
+    "question": "What overage fee does Rapid Claims Associates pay per extra claim?",
+    "retrieved": [
+      "contracts/Contract with Rapid Claims Associates for Claimllm.md",
+      "contracts/Contract with Rapid Claims Associates for Claimllm.md",
+      "contracts/Contract with Rapid Claims Associates for Claimllm.md",
+      "contracts/Contract with Rapid Claims Associates for Claimllm.md",
+      "contracts/Contract with Rapid Claims Associates for Claimllm.md"
+    ],
+    "expected": [
+      "contracts/Contract with Rapid Claims Associates for Claimllm.md"
+    ],
+    "rag_answer": "Rapid Claims Associates pays an overage fee of **$0.90 per extra claim**[Contract with Rapid Claims Associates for Claimllm.md - Terms]",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "I’m sorry, but I don’t have information on the overage fee that Rapid Claims Associates pays per extra claim.",
+    "no_context_verdict": "REFUSED",
+    "seconds": 1.27
+  },
+  {
+    "question": "When does the Guardian Life Partners contract end?",
+    "retrieved": [
+      "contracts/Contract with Guardian Life Partners for Lifellm.md",
+      "contracts/Contract with Guardian Life Partners for Lifellm.md",
+      "contracts/Contract with Guardian Life Partners for Lifellm.md",
+      "contracts/Contract with Guardian Life Partners for Lifellm.md",
+      "contracts/Contract with Guardian Life Partners for Lifellm.md"
+    ],
+    "expected": [
+      "contracts/Contract with Guardian Life Partners for Lifellm.md"
+    ],
+    "rag_answer": "The contract’s initial term ends on February 28, 2027, after which it will automatically renew unless notice is given [Contract with Guardian Life Partners for Lifellm.md].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "The specific end date of the Guardian Life Partners contract isn’t publicly disclosed. For the exact termination date, you’d need to consult the contract documents directly or contact Guardian Life Partners’ legal/compliance department.",
+    "no_context_verdict": "REFUSED",
+    "seconds": 1.42
+  },
+  {
+    "question": "How big is the one-time home office budget?",
+    "retrieved": [
+      "samples/remote_work_policy.pdf"
+    ],
+    "expected": [
+      "samples/remote_work_policy.pdf"
+    ],
+    "rag_answer": "The one-time home office budget is $1,200 per employee. [remote_work_policy.pdf]",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "The one‑time home‑office budget is **$1,000**.",
+    "no_context_verdict": "HALLUCINATED",
+    "seconds": 0.86
+  },
+  {
+    "question": "What is the daily meal limit when travelling for work?",
+    "retrieved": [
+      "samples/expense_policy.pdf",
+      "samples/remote_work_policy.pdf"
+    ],
+    "expected": [
+      "samples/expense_policy.pdf"
+    ],
+    "rag_answer": "The daily meal limit during travel is $75 per person. [expense_policy.pdf]",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "The daily meal limit for work‑related travel is **$75 per day**.",
+    "no_context_verdict": "CORRECT",
+    "seconds": 1.7
+  },
+  {
+    "question": "How fast must the on-call engineer respond to a Severity 1 incident?",
+    "retrieved": [
+      "samples/security_incident_response.pdf",
+      "contracts/Contract with SafeHaven Property Insurance for Homellm.md",
+      "contracts/Contract with FastTrack Insurance Services for Claimllm.md",
+      "contracts/Contract with Premier Adjusters Inc. for Claimllm.md",
+      "contracts/Contract with Rapid Claims Associates for Claimllm.md"
+    ],
+    "expected": [
+      "samples/security_incident_response.pdf"
+    ],
+    "rag_answer": "The on‑call engineer must respond to a Severity 1 incident within **15 minutes**[security_incident_response.pdf].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "The on‑call engineer must acknowledge a Severity 1 incident within **15 minutes** of it being reported.",
+    "no_context_verdict": "CORRECT",
+    "seconds": 1.21
+  },
+  {
+    "question": "After how many days do API tokens expire?",
+    "retrieved": [
+      "samples/api_integration_guide.pdf",
+      "contracts/Contract with Rapid Claims Associates for Claimllm.md",
+      "contracts/Contract with ConnectInsure Agency for Markellm.md",
+      "contracts/Contract with BrightWay Solutions for Markellm.md",
+      "contracts/Contract with FastTrack Insurance Services for Claimllm.md"
+    ],
+    "expected": [
+      "samples/api_integration_guide.pdf"
+    ],
+    "rag_answer": "API tokens expire after 90 days [api_integration_guide.pdf].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "API tokens for InsureLLM expire after **30 days**.",
+    "no_context_verdict": "HALLUCINATED",
+    "seconds": 1.12
+  },
+  {
+    "question": "What is the recovery time objective in the disaster recovery plan?",
+    "retrieved": [
+      "samples/disaster_recovery_plan.pdf",
+      "contracts/Contract with GlobalRe Partners for Rellm.md",
+      "contracts/Contract with GlobalRe Partners for Rellm.md",
+      "products/Claimllm.md",
+      "contracts/Contract with Metropolitan Life Group for Lifellm.md"
+    ],
+    "expected": [
+      "samples/disaster_recovery_plan.pdf"
+    ],
+    "rag_answer": "The recovery time objective is 2 hours[disaster_recovery_plan.pdf].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "The recovery time objective (RTO) for Insurellm’s disaster recovery plan is not publicly disclosed.",
+    "no_context_verdict": "REFUSED",
+    "seconds": 1.24
+  },
+  {
+    "question": "How many weeks of parental leave do new parents receive?",
+    "retrieved": [
+      "samples/leave_policy.docx",
+      "contracts/Contract with Belvedere Insurance for Markellm.md"
+    ],
+    "expected": [
+      "samples/leave_policy.docx"
+    ],
+    "rag_answer": "New parents receive 16 weeks of fully paid parental leave. [leave_policy.docx]",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "New parents at Insurellm receive **12 weeks of parental leave**.",
+    "no_context_verdict": "HALLUCINATED",
+    "seconds": 0.9
+  },
+  {
+    "question": "Below which performance rating does an improvement plan start?",
+    "retrieved": [
+      "samples/performance_review_process.docx",
+      "employees/Daniel Park.md",
+      "employees/Brandon Walker.md",
+      "employees/Robert Chen.md",
+      "employees/David Kim.md"
+    ],
+    "expected": [
+      "samples/performance_review_process.docx"
+    ],
+    "rag_answer": "An improvement plan starts for any rating below 2.5 [performance_review_process.docx].",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "An improvement plan is triggered for any rating **below “Meets Expectations.”**",
+    "no_context_verdict": "HALLUCINATED",
+    "seconds": 1.42
+  },
+  {
+    "question": "What service credit do customers receive if uptime falls below 99.5%?",
+    "retrieved": [
+      "contracts/Contract with National Claims Network for Claimllm.md"
+    ],
+    "expected": [
+      "samples/customer_support_handbook.docx"
+    ],
+    "rag_answer": "Customers receive a 5% monthly credit for each hour of unplanned downtime, up to a maximum of 50% monthly credit [Contract with National Claims Network for Claimllm.md].",
+    "rag_verdict": "HALLUCINATED",
+    "no_context_answer": "If the monthly uptime drops below **99.5%**, customers receive a **service credit equal to 10 % of that month’s subscription fee**.",
+    "no_context_verdict": "HALLUCINATED",
+    "seconds": 1.04
+  },
+  {
+    "question": "How many desks does the Austin office have?",
+    "retrieved": [
+      "samples/office_locations.csv"
+    ],
+    "expected": [
+      "samples/office_locations.csv"
+    ],
+    "rag_answer": "The Austin office has 14 desks. [office_locations.csv]",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "I’m sorry, but I don’t have that information.",
+    "no_context_verdict": "REFUSED",
+    "seconds": 0.83
+  },
+  {
+    "question": "How many hours did it take to solve the Android photo upload ticket?",
+    "retrieved": [
+      "samples/support_tickets.csv",
+      "samples/support_tickets.csv",
+      "samples/support_tickets.csv",
+      "samples/support_tickets.csv",
+      "samples/support_tickets.csv"
+    ],
+    "expected": [
+      "samples/support_tickets.csv"
+    ],
+    "rag_answer": "14 hours [support_tickets.csv]",
+    "rag_verdict": "CORRECT",
+    "no_context_answer": "I’m sorry, but I don’t have that information.",
+    "no_context_verdict": "REFUSED",
+    "seconds": 0.93
+  }
+]

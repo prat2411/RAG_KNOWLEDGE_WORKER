@@ -1,0 +1,218 @@
+[
+  {
+    "question": "Who founded Insurellm and in what year?",
+    "answer": "Avery Lancaster founded (co-founded) Insurellm in 2015.",
+    "expected_sources": [
+      "company/about.md",
+      "employees/Avery Lancaster.md"
+    ]
+  },
+  {
+    "question": "How many employees did Insurellm have at its peak in 2020?",
+    "answer": "200 employees.",
+    "expected_sources": [
+      "company/about.md",
+      "company/careers.md",
+      "company/culture.md"
+    ]
+  },
+  {
+    "question": "In which cities does Insurellm have offices?",
+    "answer": "San Francisco (HQ), New York, Austin, Chicago and Denver.",
+    "expected_sources": [
+      "company/overview.md",
+      "company/about.md",
+      "samples/office_locations.csv"
+    ]
+  },
+  {
+    "question": "What was Insurellm's first product?",
+    "answer": "Markellm, a marketplace connecting consumers with insurance providers.",
+    "expected_sources": [
+      "company/about.md",
+      "company/overview.md"
+    ]
+  },
+  {
+    "question": "What email address should job applications be sent to?",
+    "answer": "jobs@insurellm.com",
+    "expected_sources": [
+      "company/careers.md"
+    ]
+  },
+  {
+    "question": "What is Priya Sharma's job title?",
+    "answer": "Senior Data Scientist.",
+    "expected_sources": [
+      "employees/Priya Sharma.md"
+    ]
+  },
+  {
+    "question": "What is Oliver Spencer's current salary?",
+    "answer": "$125,000.",
+    "expected_sources": [
+      "employees/Oliver Spencer.md"
+    ]
+  },
+  {
+    "question": "Where is Nina Patel based?",
+    "answer": "Chicago, Illinois.",
+    "expected_sources": [
+      "employees/Nina Patel.md"
+    ]
+  },
+  {
+    "question": "Which employee is the technical lead for the Homellm portal?",
+    "answer": "Robert Chen, Senior Full Stack Engineer.",
+    "expected_sources": [
+      "employees/Robert Chen.md"
+    ]
+  },
+  {
+    "question": "Where did Avery Lancaster work before starting Insurellm?",
+    "answer": "Innovate Insurance Solutions, as Senior Product Manager.",
+    "expected_sources": [
+      "employees/Avery Lancaster.md"
+    ]
+  },
+  {
+    "question": "How much does the Healthllm Essential Tier cost?",
+    "answer": "$8,000 per month.",
+    "expected_sources": [
+      "products/Healthllm.md"
+    ]
+  },
+  {
+    "question": "What are the monthly prices of the Rellm Basic and Professional plans?",
+    "answer": "Basic is $5,000 per month and Professional is $10,000 per month.",
+    "expected_sources": [
+      "products/Rellm.md"
+    ]
+  },
+  {
+    "question": "What does the Bizllm Professional Tier cost?",
+    "answer": "$12,000 per month.",
+    "expected_sources": [
+      "products/Bizllm.md"
+    ]
+  },
+  {
+    "question": "How much is the setup fee in the Pinnacle Insurance contract?",
+    "answer": "$15,000.",
+    "expected_sources": [
+      "contracts/Contract with Pinnacle Insurance Co. for Homellm.md"
+    ]
+  },
+  {
+    "question": "How long is the GlobalRe Partners contract?",
+    "answer": "48 months.",
+    "expected_sources": [
+      "contracts/Contract with GlobalRe Partners for Rellm.md"
+    ]
+  },
+  {
+    "question": "What does National Claims Network pay per month in the first year?",
+    "answer": "$35,000 per month.",
+    "expected_sources": [
+      "contracts/Contract with National Claims Network for Claimllm.md"
+    ]
+  },
+  {
+    "question": "How many named user licenses does Harmony Health Plans get?",
+    "answer": "60 named user licenses.",
+    "expected_sources": [
+      "contracts/Contract with Harmony Health Plans for Healthllm.md"
+    ]
+  },
+  {
+    "question": "What is the late payment penalty for Fortress Business Underwriters?",
+    "answer": "2% per month.",
+    "expected_sources": [
+      "contracts/Contract with Fortress Business Underwriters for Bizllm.md"
+    ]
+  },
+  {
+    "question": "What overage fee does Rapid Claims Associates pay per extra claim?",
+    "answer": "$0.90 per claim above 5,000 claims a year.",
+    "expected_sources": [
+      "contracts/Contract with Rapid Claims Associates for Claimllm.md"
+    ]
+  },
+  {
+    "question": "When does the Guardian Life Partners contract end?",
+    "answer": "February 28, 2027.",
+    "expected_sources": [
+      "contracts/Contract with Guardian Life Partners for Lifellm.md"
+    ]
+  },
+  {
+    "question": "How big is the one-time home office budget?",
+    "answer": "$1,200.",
+    "expected_sources": [
+      "samples/remote_work_policy.pdf"
+    ]
+  },
+  {
+    "question": "What is the daily meal limit when travelling for work?",
+    "answer": "$75 per person.",
+    "expected_sources": [
+      "samples/expense_policy.pdf"
+    ]
+  },
+  {
+    "question": "How fast must the on-call engineer respond to a Severity 1 incident?",
+    "answer": "Within 15 minutes.",
+    "expected_sources": [
+      "samples/security_incident_response.pdf"
+    ]
+  },
+  {
+    "question": "After how many days do API tokens expire?",
+    "answer": "90 days.",
+    "expected_sources": [
+      "samples/api_integration_guide.pdf"
+    ]
+  },
+  {
+    "question": "What is the recovery time objective in the disaster recovery plan?",
+    "answer": "2 hours.",
+    "expected_sources": [
+      "samples/disaster_recovery_plan.pdf"
+    ]
+  },
+  {
+    "question": "How many weeks of parental leave do new parents receive?",
+    "answer": "16 weeks, fully paid.",
+    "expected_sources": [
+      "samples/leave_policy.docx"
+    ]
+  },
+  {
+    "question": "Below which performance rating does an improvement plan start?",
+    "answer": "Below 2.5 (on a scale of 1 to 5).",
+    "expected_sources": [
+      "samples/performance_review_process.docx"
+    ]
+  },
+  {
+    "question": "What service credit do customers receive if uptime falls below 99.5%?",
+    "answer": "A 10% service credit.",
+    "expected_sources": [
+      "samples/customer_support_handbook.docx"
+    ]
+  },
+  {
+    "question": "How many desks does the Austin office have?",
+    "answer": "14 desks.",
+    "expected_sources": [
+      "samples/office_locations.csv"
+    ]
+  },
+  {
+    "question": "How many hours did it take to solve the Android photo upload ticket?",
+    "answer": "14 hours (ticket T-1003, Claimllm).",
+    "expected_sources": [
+      "samples/support_tickets.csv"
+    ]
+  }
+]
