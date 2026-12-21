@@ -21,8 +21,13 @@ class FastEmbedEmbeddings(Embeddings):
     """Small adapter: LangChain expects these two method names."""
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        # A small batch keeps memory low, which matters on free hosting.
-        return [vector.tolist() for vector in load_model().embed(texts, batch_size=16)]
+        # Texts in a batch are padded to the longest one, so grouping similar lengths
+        # saves work. A small batch keeps memory low, which matters on free hosting.
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+        vectors = load_model().embed([texts[i] for i in order], batch_size=16)
+        # Put the vectors back in the original order.
+        by_position = dict(zip(order, vectors, strict=True))
+        return [by_position[i].tolist() for i in range(len(texts))]
 
     def embed_query(self, text: str) -> list[float]:
         return self.embed_documents([QUERY_PREFIX + text])[0]

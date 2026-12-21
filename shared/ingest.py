@@ -31,6 +31,7 @@ def ingest(folder: Path = DATA_DIR, store: Chroma | None = None) -> dict:
     """Index new and changed files, skip unchanged ones, and remove deleted ones."""
     store = store or get_store()
     summary = {"indexed": 0, "skipped": 0, "removed": 0, "failed": []}
+    new_chunks = []
 
     with ingest_lock:
         known = indexed_hashes(store)
@@ -58,8 +59,12 @@ def ingest(folder: Path = DATA_DIR, store: Chroma | None = None) -> dict:
                 continue
             for chunk in chunks:
                 chunk.metadata["hash"] = digest
-            store.add_documents(chunks)
+            new_chunks.extend(chunks)
             summary["indexed"] += 1
+
+        # One big call is much faster than one small call per file.
+        if new_chunks:
+            store.add_documents(new_chunks)
     return summary
 
 

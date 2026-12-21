@@ -19,15 +19,24 @@ def split_by_headings(text: str) -> list[tuple[str, str]]:
     return [(" > ".join(section.metadata.values()), section.page_content) for section in sections]
 
 
+def split_into_sections(text: str, source: str) -> list[tuple[str, str]]:
+    """Use the structure of the file, if it has one."""
+    if source.lower().endswith(".md"):
+        return split_by_headings(text)
+    if source.lower().endswith(".csv"):
+        # Each row is its own record. Mixing rows in one chunk blurs its meaning.
+        return [("", row) for row in text.splitlines()]
+    return [("", text)]
+
+
 def split_document(text: str, source: str) -> list[Document]:
     """Turn one file into chunks. Long sections are cut again by size."""
     file_name = source.split("/")[-1]
-    sections = split_by_headings(text) if source.lower().endswith(".md") else [("", text)]
     # "Recursive" = try to cut at paragraphs first, then lines, then words.
     splitter = RecursiveCharacterTextSplitter(chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP)
 
     chunks = []
-    for heading, section_text in sections:
+    for heading, section_text in split_into_sections(text, source):
         # Put the file name and heading into the text itself. A chunk saying
         # "pays $10,000 per month" is useless for search unless it also says
         # which contract it came from.

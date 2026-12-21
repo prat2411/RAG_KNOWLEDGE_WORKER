@@ -17,6 +17,7 @@ MODEL_CACHE_DIR = PROJECT_ROOT / "model_cache"
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 # Groq retired the Llama 3.x models in August 2026. These are its suggested replacements.
 ANSWER_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+JUDGE_MODEL = "openai/gpt-oss-20b"  # smaller model, used only by the evaluation
 
 CHUNK_SIZE = 800  # characters, roughly 200 tokens
 CHUNK_OVERLAP = 100  # repeated text, so a sentence on a boundary is not lost
