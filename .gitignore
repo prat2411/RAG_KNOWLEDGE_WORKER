@@ -54,3 +54,12 @@ chunks_export.json
 # Logs
 *.log
 logs/
+
+# Downloaded embedding model
+model_cache/
+
+# Files uploaded through the UI
+data/uploads/
+.venv*/
+.pytest_cache/
+.ruff_cache/

@@ -1,23 +1,24 @@
-"""Shared configuration for RAG Knowledge Worker."""
+"""All settings in one place, so nothing is hardcoded elsewhere."""
 
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 load_dotenv()
 
 PROJECT_ROOT = Path(__file__).parent.parent
-KNOWLEDGE_BASE_PATH = PROJECT_ROOT / "knowledge_base"
-STORE_PATH = PROJECT_ROOT / "rag_store.json"
+DATA_DIR = PROJECT_ROOT / "data"
+CHROMA_DIR = PROJECT_ROOT / "chroma_db"
+# Keep the model inside the project. The default is the system temp folder,
+# which gets cleaned, so the model would be downloaded again.
+MODEL_CACHE_DIR = PROJECT_ROOT / "model_cache"
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
+# Groq retired the Llama 3.x models in August 2026. These are its suggested replacements.
+ANSWER_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
-# Retrieval settings
-CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "800"))
-CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "120"))
-TOP_K = int(os.getenv("TOP_K", "4"))
-
-# Server settings
-FLASK_PORT = int(os.getenv("FLASK_PORT", "5000"))
-STREAMLIT_PORT = int(os.getenv("STREAMLIT_PORT", "8501"))
+CHUNK_SIZE = 800  # characters, roughly 200 tokens
+CHUNK_OVERLAP = 100  # repeated text, so a sentence on a boundary is not lost
+TOP_K = 5
+MIN_SCORE = 0.6  # ignore chunks less similar than this. Chosen with eval/tune_cutoff.py
