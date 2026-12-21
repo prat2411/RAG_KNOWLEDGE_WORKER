@@ -36,4 +36,3 @@ Python, LangChain, ChromaDB, fastembed, Groq (`gpt-oss-120b`, with `gpt-oss-20b`
 
 - [README.md](README.md): architecture, setup and limitations
 - [eval/results.md](eval/results.md): full evaluation results
-- [INTERVIEW_NOTES.md](INTERVIEW_NOTES.md): the ideas explained simply
