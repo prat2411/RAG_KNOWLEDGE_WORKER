@@ -1,16 +1,46 @@
 """Reads files from disk and returns their text."""
 
+import csv
 from pathlib import Path
+
+from docx import Document as WordDocument
+from pypdf import PdfReader
 
 
 def load_text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="ignore")
 
 
+def load_pdf(path: Path) -> str:
+    # Scanned PDFs are only pictures, so they give no text here (that would need OCR).
+    pages = [page.extract_text() or "" for page in PdfReader(path).pages]
+    return "\n\n".join(pages)
+
+
+def load_docx(path: Path) -> str:
+    document = WordDocument(str(path))
+    lines = [paragraph.text for paragraph in document.paragraphs]
+    for table in document.tables:
+        for row in table.rows:
+            lines.append(" | ".join(cell.text for cell in row.cells))
+    return "\n".join(lines)
+
+
+def load_csv(path: Path) -> str:
+    # Repeat the column names on every row ("city: Austin, staff: 6").
+    # Otherwise a chunk from the middle of the file is just values with no meaning.
+    with path.open(encoding="utf-8-sig", errors="ignore", newline="") as file:
+        rows = csv.DictReader(file)
+        return "\n".join(", ".join(f"{name}: {value}" for name, value in row.items()) for row in rows)
+
+
 # File extension -> function that reads it. To support a new format, add one line.
 LOADERS = {
     ".md": load_text,
     ".txt": load_text,
+    ".pdf": load_pdf,
+    ".docx": load_docx,
+    ".csv": load_csv,
 }
 
 

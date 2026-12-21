@@ -1,0 +1,6 @@
+course,format,hours,required,renewal
+Security Awareness,online,2,yes,every year
+Insurance Basics,online,6,yes,never
+Health Data Privacy,online,3,Healthllm staff only,every year
+Leading Remote Teams,workshop,12,managers only,never
+Advanced SQL,workshop,8,no,never

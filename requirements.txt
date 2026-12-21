@@ -9,6 +9,8 @@ langchain-text-splitters==1.2.0  # cuts documents into chunks
 langchain-chroma==1.2.0          # connects LangChain to ChromaDB
 chromadb==1.5.9                  # vector database, saved in chroma_db/
 fastembed==0.10.0                # turns text into vectors on the CPU
+pypdf==7.4.2                     # reads PDF files
+python-docx==1.2.0               # reads Word files
 flask==3.1.3                     # backend API
 flask-cors==6.0.5
 streamlit==1.68.0                # web UI

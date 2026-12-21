@@ -1,7 +1,13 @@
-"""Run this to build the search index:  python ingest.py"""
+"""Update the search index from the files in data/.
 
-from shared.ingest import ingest
+Run:  python ingest.py            (only new or changed files)
+      python ingest.py --reset    (rebuild everything)
+"""
+
+import sys
+
+from shared.ingest import ingest, reset_index
 
 if __name__ == "__main__":
-    print("Building the index...")
-    print("Done:", ingest(), "chunks")
+    print("Updating the index...")
+    print(reset_index() if "--reset" in sys.argv else ingest())

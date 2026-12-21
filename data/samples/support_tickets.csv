@@ -1,0 +1,7 @@
+ticket,product,issue,priority,status,hours_to_solve
+T-1001,Carllm,Quote page loads slowly,medium,solved,9
+T-1002,Homellm,Sensor data is missing,high,solved,5
+T-1003,Claimllm,Photo upload fails on Android,high,solved,14
+T-1004,Rellm,Report export has the wrong currency,medium,open,
+T-1005,Healthllm,Login code arrives late,low,solved,22
+T-1006,Bizllm,Workers comp class code is not found,medium,solved,11
