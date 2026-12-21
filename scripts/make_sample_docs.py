@@ -7,7 +7,7 @@ already in the repo; run this only to change them.
 """
 
 import csv
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from docx import Document
@@ -15,7 +15,7 @@ from fpdf import FPDF
 
 OUTPUT = Path(__file__).parent.parent / "data" / "samples"
 # A fixed date, so running this again does not change the files for no reason.
-FIXED_DATE = datetime(2025, 1, 1, tzinfo=timezone.utc)
+FIXED_DATE = datetime(2025, 1, 1, tzinfo=UTC)
 
 # Each document: file name -> (title, list of (heading, text))
 PDFS = {
