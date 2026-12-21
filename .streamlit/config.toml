@@ -1,6 +1,10 @@
-# Upload limit in MB (the default is 200). Small files keep the free server fast.
 [server]
+# Upload limit in MB (the default is 200). Small files keep the free server fast.
 maxUploadSize = 5
 
 [browser]
 gatherUsageStats = false
+
+[theme]
+primaryColor = "#0F766E"
+baseRadius = "large"

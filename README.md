@@ -6,9 +6,7 @@ A chat app that answers questions about a company's documents, shows which files
 
 **Live demo:** _add your Streamlit link here after deploying (see [DEPLOYMENT.md](DEPLOYMENT.md))_
 
-_Screenshot: to be added_
-<!-- Save an image as docs/screenshot.png, then replace the line above with:
-![Screenshot of the chat](docs/screenshot.png) -->
+![Screenshot of the chat](docs/screenshot.png)
 
 ## The problem
 

@@ -1,6 +1,8 @@
 """Streamlit chat UI.  Run:  streamlit run frontend/app.py"""
 
 import sys
+import time
+from collections import Counter
 from pathlib import Path
 
 import streamlit as st
@@ -11,10 +13,18 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from shared.config import DATA_DIR  # noqa: E402
 from shared.ingest import ingest, reset_index  # noqa: E402
 from shared.llm import LLMError  # noqa: E402
-from shared.loaders import LOADERS  # noqa: E402
+from shared.loaders import LOADERS, find_files  # noqa: E402
 from shared.rag_logic import answer_question  # noqa: E402
 
 UPLOAD_DIR = DATA_DIR / "uploads"
+
+# Shown as clickable cards while the chat is empty: (icon, topic, question)
+EXAMPLES = [
+    ("🏖️", "HR policy", "How many days of annual leave do employees get?"),
+    ("📄", "Contracts", "What does WellCare Insurance pay per month?"),
+    ("💡", "Products", "What fraud detection does Carllm have?"),
+    ("🚫", "Not in the documents", "How do I bake sourdough bread?"),
+]
 
 st.set_page_config(page_title="RAG Knowledge Worker", page_icon="📚")
 
@@ -37,22 +47,61 @@ def delete_uploads() -> None:
         path.unlink()
 
 
-def show_message(message: dict) -> None:
-    with st.chat_message(message["role"]):
-        st.markdown(message["text"])
+def type_out(text: str):
+    """Give the answer word by word, so it appears as if it is being typed."""
+    for word in text.split(" "):
+        yield word + " "
+        time.sleep(0.02)
+
+
+def show_sources(sources: list[dict]) -> None:
+    with st.expander(f"📎 {len(sources)} source passages"):
+        for source in sources:
+            with st.container(border=True):
+                folder, _, name = source["source"].rpartition("/")
+                st.markdown(f"**{name}**")
+                st.progress(min(source["score"], 1.0), text=f"{source['score']:.0%} similar · {folder}")
+                st.text(source["text"])
+
+
+def show_message(message: dict, typing: bool = False) -> None:
+    with st.chat_message(message["role"], avatar="🧑" if message["role"] == "user" else "📚"):
+        # Without the backslash, Streamlit shows text between two $ signs as a formula.
+        text = message["text"].replace("$", "\\$")
+        if typing:
+            st.write_stream(type_out(text))
+        else:
+            st.markdown(text)
         if message.get("sources"):
-            with st.expander(f"Sources ({len(message['sources'])} chunks)"):
-                for source in message["sources"]:
-                    st.markdown(f"**{source['source']}** (similarity {source['score']:.2f})")
-                    st.text(source["text"])
+            show_sources(message["sources"])
         if "seconds" in message:
-            st.caption(f"Answered in {message['seconds']:.2f} s")
+            st.caption(f"⏱️ {message['seconds']:.2f} s")
+
+
+def show_examples() -> str | None:
+    """Draw the example cards and return the question that was clicked, if any."""
+    clicked = None
+    columns = st.columns(2)
+    for number, (icon, topic, question) in enumerate(EXAMPLES):
+        with columns[number % 2].container(border=True):
+            st.markdown(f"{icon} **{topic}**")
+            if st.button(question, key=f"example_{number}", width="stretch"):
+                clicked = question
+    return clicked
+
+
+def show_document_counts() -> None:
+    types = Counter(path.suffix[1:].upper() for path in find_files(DATA_DIR))
+    st.metric("Documents", sum(types.values()))
+    st.caption(" · ".join(f"{count} {name}" for name, count in types.most_common()))
 
 
 def show_sidebar() -> str:
     """Draw the sidebar and return the visitor's own Groq key (often empty)."""
     with st.sidebar:
-        st.header("Documents")
+        if st.button("✨ New chat", type="primary", width="stretch"):
+            st.session_state.messages = []
+        counts = st.container()  # filled last, so it includes files added below
         # clear_on_submit empties the box, so a file is not added again on every rerun.
         with st.form("upload", clear_on_submit=True):
             files = st.file_uploader(
@@ -73,16 +122,15 @@ def show_sidebar() -> str:
                 reset_index()
             st.success("Index rebuilt")
 
-        if st.button("Clear chat"):
-            st.session_state.messages = []
+        with counts:
+            show_document_counts()
 
-        st.header("Groq key (optional)")
         # Kept in this browser session only. It is never saved or logged.
-        return st.text_input("Paste your own Groq key", type="password")
+        return st.text_input("Your own Groq key (optional)", type="password")
 
 
 st.title("📚 RAG Knowledge Worker")
-st.caption("Ask about Insurellm, a fictional insurance company. Answers come only from its documents.")
+st.caption("Ask about Insurellm, a fictional insurance company. Every answer comes from its documents, with sources.")
 
 prepare_index()
 user_key = show_sidebar()
@@ -94,7 +142,16 @@ if "messages" not in st.session_state:
 for old_message in st.session_state.messages:
     show_message(old_message)
 
-if question := st.chat_input("For example: How many days of annual leave do employees get?"):
+# A placeholder, so the example cards can be removed once a question is asked.
+examples = st.empty()
+clicked_question = None
+if not st.session_state.messages:
+    with examples.container():
+        clicked_question = show_examples()
+
+question = st.chat_input("Ask a question about the documents") or clicked_question
+if question:
+    examples.empty()
     user_message = {"role": "user", "text": question}
     show_message(user_message)
     st.session_state.messages.append(user_message)
@@ -111,5 +168,5 @@ if question := st.chat_input("For example: How many days of annual leave do empl
     except LLMError as error:
         reply = {"role": "assistant", "text": f"⚠️ {error}"}
 
-    show_message(reply)
+    show_message(reply, typing=True)
     st.session_state.messages.append(reply)
