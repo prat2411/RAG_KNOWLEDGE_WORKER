@@ -4,7 +4,7 @@
 
 A chat app that answers questions about a company's documents, shows which files each answer came from, and says "I don't know" when the documents don't contain the answer.
 
-**Live demo:** _add your Streamlit link here after deploying (see [DEPLOYMENT.md](DEPLOYMENT.md))_
+**Live demo:** https://rag-knowledge-worker.streamlit.app/ (if it is asleep, click the wake-up button and wait a minute or two)
 
 ![Screenshot of the chat](docs/screenshot.png)
 
