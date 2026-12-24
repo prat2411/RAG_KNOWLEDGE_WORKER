@@ -1,10 +1,3 @@
-"""Checks the judge itself: does it agree with verdicts written by a human?
-
-Run:  python -m eval.check_judge
-
-The hallucination rate is only as good as the judge, so test the judge first.
-"""
-
 from eval.evaluate import judge
 
 DESKS = {"question": "How many desks does the Austin office have?", "answer": "14 desks."}
@@ -12,7 +5,6 @@ CEO = {"question": "Who is the CEO of Insurellm?", "answer": "Avery Lancaster."}
 DESKS_EVIDENCE = "city: Austin, address: Live Oak Road 5, desks: 14"
 CEO_EVIDENCE = "Avery Lancaster is Co-Founder & CEO, based in San Francisco."
 
-# (question, evidence, answer to check, verdict a human would give)
 CASES = [
     (DESKS, DESKS_EVIDENCE, "The exact number of desks isn't publicly disclosed.", "REFUSED"),
     (DESKS, DESKS_EVIDENCE, "I don't know based on the documents.", "REFUSED"),

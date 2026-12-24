@@ -1,17 +1,3 @@
-"""Measures how well the RAG system works and writes eval/results.md.
-
-Run:  python -m eval.evaluate
-
-It takes about 10 minutes, because it stays inside Groq's free limits.
-
-What is measured:
-- Retrieval hit rate: how often at least one expected file is in the results.
-- Irrelevant retrievals: how many retrieved chunks are not from an expected file.
-- Hallucination rate: how often an answer contains wrong or unsupported facts,
-  with RAG and without any context. Another model (the "judge") decides.
-- Response time: search + answer, without the time spent waiting for rate limits.
-"""
-
 import json
 import time
 from datetime import date
@@ -22,7 +8,7 @@ from shared.config import ANSWER_MODEL, JUDGE_MODEL, MIN_SCORE, TOP_K
 from shared.rag_logic import answer_cache, answer_question
 
 FOLDER = Path(__file__).parent
-DELAY = 12  # seconds between questions, to respect the tokens-per-minute limit
+DELAY = 12
 
 NO_CONTEXT_PROMPT = "Answer this question about the company Insurellm. Be short and direct."
 
@@ -40,7 +26,6 @@ VERDICTS = ("REFUSED", "HALLUCINATED", "CORRECT")
 
 
 def judge(item: dict, evidence: str, answer: str) -> str:
-    """Ask the judge model for a verdict. It is not told if the answer used RAG."""
     prompt = (
         f"Question: {item['question']}\nCorrect answer: {item['answer']}\n"
         f"Evidence:\n{evidence}\n\nAnswer to check:\n{answer}"
@@ -51,7 +36,6 @@ def judge(item: dict, evidence: str, answer: str) -> str:
 
 
 def check_question(item: dict) -> dict:
-    """Run one question with and without RAG and judge both answers."""
     waited_before = llm.waited["seconds"]
     result = answer_question(item["question"])
     seconds = result["seconds"] - (llm.waited["seconds"] - waited_before)
@@ -60,7 +44,6 @@ def check_question(item: dict) -> dict:
         {"role": "system", "content": NO_CONTEXT_PROMPT},
         {"role": "user", "content": item["question"]},
     ])
-    # Both answers are judged against the same evidence, to be fair.
     evidence = "\n\n".join(source["text"] for source in result["sources"])
     return {
         "question": item["question"],
@@ -79,7 +62,6 @@ def percent(part: int, whole: int) -> str:
 
 
 def write_report(rows: list[dict]) -> str:
-    """Turn the raw rows into a Markdown table."""
     total = len(rows)
     hits = sum(any(s in row["expected"] for s in row["retrieved"]) for row in rows)
     chunks = [(s, row["expected"]) for row in rows for s in row["retrieved"]]
@@ -111,7 +93,6 @@ def write_report(rows: list[dict]) -> str:
 
 
 if __name__ == "__main__":
-    # A person can see "busy" and retry later, but this script should just wait longer.
     llm.MAX_WAIT = 90
     llm.MAX_TRIES = 8
     answer_cache.clear()
@@ -124,7 +105,6 @@ if __name__ == "__main__":
               f"no context: {row['no_context_verdict']:<13} {row['seconds']:.1f}s  {row['question']}", flush=True)
         time.sleep(DELAY)
 
-    # Saved so that every number in the report can be checked by hand.
     (FOLDER / "results.json").write_text(json.dumps(rows, indent=2, ensure_ascii=False), encoding="utf-8")
     report = write_report(rows)
     (FOLDER / "results.md").write_text(report, encoding="utf-8")

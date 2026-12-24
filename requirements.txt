@@ -1,16 +1,12 @@
-# Everything the app needs. Local runs, Docker and Streamlit Cloud all use this file.
-# Versions are pinned (==) so every machine installs the same thing.
-# There is no PyTorch here on purpose: fastembed runs a small ONNX model instead.
-
-groq==1.7.0                      # talks to the Groq LLM API
-python-dotenv==1.2.4             # loads GROQ_API_KEY from the .env file
-langchain-core==1.9.5            # Document and Embeddings base classes
-langchain-text-splitters==1.2.0  # cuts documents into chunks
-langchain-chroma==1.2.0          # connects LangChain to ChromaDB
-chromadb==1.5.9                  # vector database, saved in chroma_db/
-fastembed==0.10.0                # turns text into vectors on the CPU
-pypdf==7.4.2                     # reads PDF files
-python-docx==1.2.0               # reads Word files
-fastapi==0.168.3                 # backend API
-uvicorn==0.58.0                  # the web server that runs FastAPI
-streamlit==1.68.0                # web UI
+groq==1.7.0
+python-dotenv==1.2.4
+langchain-core==1.9.5
+langchain-text-splitters==1.2.0
+langchain-chroma==1.2.0
+chromadb==1.5.9
+fastembed==0.10.0
+pypdf==7.4.2
+python-docx==1.2.0
+fastapi==0.168.3
+uvicorn==0.58.0
+streamlit==1.68.0

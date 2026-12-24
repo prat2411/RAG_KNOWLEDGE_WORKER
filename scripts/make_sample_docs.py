@@ -1,11 +1,3 @@
-"""Creates small sample PDF, DOCX and CSV files in data/samples/.
-
-Run:  python scripts/make_sample_docs.py   (needs requirements-dev.txt)
-
-The content is made up, like the rest of the Insurellm documents. The files are
-already in the repo; run this only to change them.
-"""
-
 import csv
 from datetime import UTC, datetime
 from pathlib import Path
@@ -14,10 +6,8 @@ from docx import Document
 from fpdf import FPDF
 
 OUTPUT = Path(__file__).parent.parent / "data" / "samples"
-# A fixed date, so running this again does not change the files for no reason.
 FIXED_DATE = datetime(2025, 1, 1, tzinfo=UTC)
 
-# Each document: file name -> (title, list of (heading, text))
 PDFS = {
     "remote_work_policy": ("Remote Work Policy", [
         ("Who can work remotely", "All Insurellm employees may work remotely. Staff who live within 50 miles of an office are encouraged to visit it twice a month."),

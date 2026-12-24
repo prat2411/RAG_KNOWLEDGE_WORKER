@@ -1,6 +1,5 @@
-# Extra tools for development only. The deployed app does not need them.
 -r requirements.txt
-pytest==9.2.0   # runs the tests
-ruff==0.17.8    # checks code style
-httpx==0.29.0   # FastAPI's test client needs it
-fpdf2==2.9.0    # creates the sample PDFs in scripts/make_sample_docs.py
+pytest==9.2.0
+ruff==0.17.8
+httpx==0.29.0
+fpdf2==2.9.0

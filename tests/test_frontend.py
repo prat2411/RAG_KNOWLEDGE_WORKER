@@ -7,7 +7,6 @@ from shared.config import PROJECT_ROOT
 
 @pytest.fixture
 def page(monkeypatch):
-    """The UI with a fake index and a fake answer."""
     reply = {
         "answer": "Between $5 and $9 [a.md].",
         "sources": [{"source": "hr/a.md", "score": 0.8, "text": "some text"}],
@@ -22,7 +21,6 @@ def test_clicking_an_example_asks_it(page):
     page.button(key="example_0").click().run()
     assert not page.exception
     assert [message["role"] for message in page.session_state.messages] == ["user", "assistant"]
-    # Dollar signs must be escaped, or they are shown as a formula.
     assert any(r"\$5 and \$9" in block.value for block in page.markdown)
 
 

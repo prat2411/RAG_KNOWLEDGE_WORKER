@@ -1,12 +1,3 @@
-"""Shows how the similarity cutoff (MIN_SCORE) was chosen.
-
-Run:  python -m eval.tune_cutoff
-
-Prints the best score for questions the documents can answer and for questions
-they cannot. A good cutoff sits between the two groups.
-These questions are different from eval/questions.json, so the evaluation stays fair.
-"""
-
 from shared.config import MIN_SCORE
 from shared.vector_store import get_store
 

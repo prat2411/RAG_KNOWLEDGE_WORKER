@@ -1,5 +1,3 @@
-"""Start the API on http://localhost:8000 (docs at /docs)."""
-
 import uvicorn
 
 if __name__ == "__main__":

@@ -7,7 +7,6 @@ from shared.rag_logic import DONT_KNOW, answer_question, build_messages, clean_c
 
 @pytest.fixture
 def llm_calls(monkeypatch):
-    """Replace Groq with a fake that records what it was asked."""
     calls = []
 
     def fake_ask_llm(messages, api_key=None):

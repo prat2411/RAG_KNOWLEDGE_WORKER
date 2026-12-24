@@ -10,7 +10,6 @@ def test_markdown_is_split_at_headings():
 def test_long_text_is_cut_to_size():
     chunks = split_document("word " * 1000, "long.txt")
     assert len(chunks) > 1
-    # The label ("long.txt" and a line break) is added on top of the chunk size.
     assert all(len(chunk.page_content) <= CHUNK_SIZE + len("long.txt\n") for chunk in chunks)
 
 

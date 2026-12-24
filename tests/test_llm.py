@@ -14,7 +14,6 @@ def error(kind, status, headers=None):
 
 @pytest.fixture
 def groq(monkeypatch):
-    """A fake Groq. Tests put replies or errors in `replies`; waits land in `sleeps`."""
     fake = SimpleNamespace(replies=[], sleeps=[])
 
     def create(**_):
@@ -33,7 +32,7 @@ def groq(monkeypatch):
 def test_retries_after_rate_limit(groq):
     groq.replies = [error(RateLimitError, 429, {"retry-after": "3"}), error(RateLimitError, 429), "hello"]
     assert llm.ask_llm([]) == "hello"
-    assert groq.sleeps == [3.0, 2]  # first what Groq asked for, then our own backoff
+    assert groq.sleeps == [3.0, 2]
 
 
 def test_gives_a_friendly_message_when_always_busy(groq):

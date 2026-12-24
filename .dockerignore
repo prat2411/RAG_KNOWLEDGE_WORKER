@@ -1,5 +1,3 @@
-# Files that must not be copied into the Docker image.
-# .env is the important one: it holds the secret API key.
 .env
 .git
 .github

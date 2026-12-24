@@ -1,5 +1,3 @@
-# Checks code style and runs the tests on every push.
-# No API key is needed: the tests use a fake Groq and fake embeddings.
 name: CI
 
 on: [push, pull_request]

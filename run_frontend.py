@@ -1,5 +1,3 @@
-"""Start the web UI on http://localhost:8501."""
-
 import subprocess
 import sys
 
